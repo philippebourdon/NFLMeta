@@ -2,7 +2,7 @@ import { NFLMetaClientCore } from "./client.js";
 import type {
   GameStatTables, GameInjury, GameInjuryMeta, LiveTeamRow, LiveTeamMeta, LivePlayerStats, DefenseSpecialTeamsMeta,
   PlayerGameParticipant, PlayerGameParticipantsMeta, PlayerGameParticipantsQuery,
-  TeamCapSpace, CapSpaceMeta, GameInactives, InjuryMeta, InjuryRow, DepthChartRow, DefenseSpecialTeamsPlay,
+  TeamCapSpace, CapSpaceMeta, GameInactives, StartingQuarterback, StartingQuarterbackMeta, InjuryMeta, InjuryRow, DepthChartRow, DefenseSpecialTeamsPlay,
   PlayChange, PlayChangesMeta, PracticeChange, PracticeChangesMeta, PracticeChangesQuery,
   FieldValue,
   GameListItem,
@@ -64,6 +64,27 @@ export class HealthResource extends BaseResource {
 }
 
 export class InjuriesResource extends BaseResource {
+  /** Injury Intelligence preview. Keep provisional summaries separate from weekly reports. */
+  updates(query: { team?: string; provisional?: boolean; limit?: number; offset?: number } = {}) {
+    return this.request<UnknownRecord[], UnknownRecord>(apiPath("injury-updates"), query);
+  }
+
+  playerUpdate(playerKey: string) {
+    return this.request<UnknownRecord, UnknownRecord>(apiPath("players", playerKey, "injury-update"));
+  }
+
+  incidents(query: { player_key?: string; team?: string; view?: "checks"; limit?: number; offset?: number } = {}) {
+    return this.request<UnknownRecord[], UnknownRecord>(apiPath("injury-update-incidents"), query);
+  }
+
+  developments(query: { player_key?: string; team?: string; limit?: number } & (
+    { start?: "latest"; cursor?: never } | { start?: never; cursor: string }
+  ) = {}) {
+    return this.request<UnknownRecord[], { next_cursor: string | null; has_more: boolean; returned: number }>(
+      apiPath("injury-update-developments"), query,
+    );
+  }
+
   reserveChanges(query: { season?: number; team?: string; days?: number; limit?: number; offset?: number } = {}) {
     return this.request<import("./types.js").PlayerTransaction[]>(apiPath("transactions"), { ...query, reserve_only: "true" });
   }
@@ -350,6 +371,10 @@ export class GamesResource extends BaseResource {
   defenseSpecialTeams(gameId: number, query?: QueryParams): Promise<NFLMetaEnvelope<DefenseSpecialTeamsPlay[], DefenseSpecialTeamsMeta>> {
     return this.request(apiPath("games", gameId, "defense-special-teams"), query);
   }
+  startingQuarterbacks(gameId: number, query: { view?: "current" | "history"; as_of?: string } = {}): Promise<NFLMetaEnvelope<StartingQuarterback[], StartingQuarterbackMeta>> {
+    return this.request(apiPath("games", gameId, "starting-quarterbacks"), query);
+  }
+
   inactives(gameId: number): Promise<NFLMetaEnvelope<GameInactives, ListMeta>> {
     return this.request(apiPath("games", gameId, "inactives"));
   }

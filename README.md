@@ -1,21 +1,60 @@
-# NFLMeta SDKs
+# NFL API for apps · NFLMeta
 
-Official [NFLMeta](https://nflmeta.org) clients for Python, JavaScript and TypeScript.
-Use these libraries to make authenticated requests to the NFLMeta API. They do
-not contain the NFLMeta database. Examples and tests use sample values.
+Build a live scoreboard, follow play-by-play or look up player stats from your backend. NFLMeta is a hosted NFL REST API that returns JSON. This repository contains the official Python and TypeScript clients.
 
-## Install
+[Try sample responses without signing up](https://nflmeta.org/demo) · [API documentation](https://nflmeta.org/api-docs) · [Quickstart](https://nflmeta.org/api-docs/quickstart) · [Pricing](https://nflmeta.org/pricing)
 
-- [Python](sdk/python) — `pip install nflmeta`
-- [JavaScript and TypeScript](sdk/typescript) — `npm install @nflmeta/sdk`
+## Make your first request
 
-See the [SDK guide](https://nflmeta.org/sdk) and [API documentation](https://nflmeta.org/api-docs).
-Keep your API key on the server. Access and data use are governed by the
-[NFLMeta terms](https://nflmeta.org/terms).
+[Create an account](https://nflmeta.org/register) and set `NFLMETA_API_KEY` in your server environment. Keep it out of browser code, mobile apps and version control. New Free keys require card verification. Personal projects can use Free. Commercial apps require an eligible paid plan.
 
-## Run the client tests
+Look up a completed game by ID. Replace the ID with one from the games endpoint to follow your own matchup.
 
-From the repository root, with Node.js and Python installed, run
+```sh
+curl --fail -H "X-NFLMeta-Key: $NFLMETA_API_KEY" https://nflmeta.org/api/v1/games/11565
+```
+
+### Python
+
+Install with `python -m pip install nflmeta`.
+
+```python
+import os
+from nflmeta import NFLMetaClient
+
+client = NFLMetaClient(api_key=os.environ["NFLMETA_API_KEY"])
+game = client.games.get(11565).data
+print(game["away_score"], game["home_score"])
+```
+
+### TypeScript and Node.js
+
+Install with `npm install @nflmeta/sdk`.
+
+```ts
+import { NFLMetaClient } from "@nflmeta/sdk";
+
+const client = new NFLMetaClient({ apiKey: process.env.NFLMETA_API_KEY });
+const { data } = await client.games.get(11565);
+console.log(data.away_score, data.home_score);
+```
+
+## Build with the API
+
+| App | First request |
+| --- | --- |
+| Live scoreboard | `GET /api/v1/live-scores` |
+| Game detail | `GET /api/v1/games/{id}` |
+| Starting quarterbacks | `GET /api/v1/games/{id}/starting-quarterbacks` |
+| Pregame availability | `GET /api/v1/games/{id}/inactives` |
+
+Check the [SDK guide](https://nflmeta.org/api-docs/sdk) for method details and [usage calculator](https://nflmeta.org/nfl-api-calculator) for polling costs. Treat a missing statistic as unknown. Live results can change.
+
+## Release and testing
+
+The client runtime corresponds to version 0.13.0 on [PyPI](https://pypi.org/project/nflmeta/0.13.0/) and [npm](https://www.npmjs.com/package/@nflmeta/sdk/v/0.13.0). This reference shows a subset of response metadata. Install the published packages for versioned builds.
+
+Run these commands at the repository root with Node.js and Python 3.10 or later. The tests use synthetic responses and require no account.
 
 ```sh
 npm install
@@ -23,4 +62,4 @@ npm test
 PYTHONPATH=sdk/python/src python3 -m unittest discover -s sdk/python/tests
 ```
 
-The [MIT license](sdk/LICENSE) covers the SDK code.
+The [MIT license](sdk/LICENSE) covers the SDK code. API access and use of the data are subject to the [NFLMeta terms](https://nflmeta.org/terms).

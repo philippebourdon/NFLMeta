@@ -1,10 +1,35 @@
-# NFLMeta API client
+# NFLMeta NFL API · Python
 
-Official client library for the [NFLMeta API](https://nflmeta.org/api-docs).
+Build a live scoreboard, follow play-by-play or look up player stats from your backend. NFLMeta is a hosted NFL REST API that returns JSON. This repository contains the official Python and TypeScript clients.
 
-TypeScript package: `@nflmeta/sdk`. Python package: `nflmeta`.
+[Try sample responses without signing up](https://nflmeta.org/demo) · [API documentation](https://nflmeta.org/api-docs) · [Quickstart](https://nflmeta.org/api-docs/quickstart) · [Pricing](https://nflmeta.org/pricing)
 
-For authentication, examples and endpoint documentation, see the
-[SDK guide](https://nflmeta.org/sdk).
+[Create an account](https://nflmeta.org/register) and set `NFLMETA_API_KEY` in your server environment. Keep it out of browser code, mobile apps and version control. New Free keys require card verification. Personal projects can use Free. Commercial apps require an eligible paid plan.
 
-Client tests use mocked responses. This package is MIT licensed. See `LICENSE`.
+Look up a completed game by ID. Replace the ID with one from the games endpoint to follow your own matchup.
+
+```sh
+curl --fail -H "X-NFLMeta-Key: $NFLMETA_API_KEY" https://nflmeta.org/api/v1/games/11565
+```
+
+Install with `python -m pip install nflmeta`.
+
+```python
+import os
+from nflmeta import NFLMetaClient
+
+client = NFLMetaClient(api_key=os.environ["NFLMETA_API_KEY"])
+game = client.games.get(11565).data
+print(game["away_score"], game["home_score"])
+```
+
+## Build with the API
+
+| App | First request |
+| --- | --- |
+| Live scoreboard | `GET /api/v1/live-scores` |
+| Game detail | `GET /api/v1/games/{id}` |
+| Starting quarterbacks | `GET /api/v1/games/{id}/starting-quarterbacks` |
+| Pregame availability | `GET /api/v1/games/{id}/inactives` |
+
+Check the [SDK guide](https://nflmeta.org/api-docs/sdk) for method details and [usage calculator](https://nflmeta.org/nfl-api-calculator) for polling costs. Treat a missing statistic as unknown. Live results can change.

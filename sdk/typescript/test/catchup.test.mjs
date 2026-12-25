@@ -7,7 +7,7 @@ test('game injury and scoring helpers preserve outcomes, unknowns and metadata',
   const injury = { athlete_id: '123', observed_state: 'questionable_to_return', state: 'returned',
     confirmed_outcome: 'returned', reported_at: '2026-10-18T18:00:00Z', provisional: false };
   const scoring = { game_id: 22850, status: 'final', players: [{ player_id: null, stats: {},
-    stat_verification: { st_td: { status: 'unknown', source: null } } }],
+    stat_verification: { st_td: { status: 'unknown' } } }],
     scoring_readiness_scopes: { special_teams_touchdowns: { status: 'pending', unverified_player_count: 1 } } };
   const client = new NFLMetaClient({ apiKey: 'test', fetch: async (input, init) => {
     const url = new URL(String(input)); requested.push(url.pathname);

@@ -32,6 +32,20 @@ class HealthResource(BaseResource):
 
 
 class InjuriesResource(BaseResource):
+    def updates(self, **query: Any) -> APIResponse:
+        """List current postgame summaries in the Injury Intelligence preview."""
+        return self._request(_api_path("injury-updates"), query=query or None)
+
+    def player_update(self, player_key: str) -> APIResponse:
+        return self._request(_api_path("players", player_key, "injury-update"))
+
+    def incidents(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("injury-update-incidents"), query=query or None)
+
+    def developments(self, **query: Any) -> APIResponse:
+        """Start with start="latest", then pass the returned next_cursor as cursor."""
+        return self._request(_api_path("injury-update-developments"), query=query or None)
+
     def reserve_changes(self, **query: Any) -> APIResponse:
         """List reserve placements, designations to return and activations."""
         return self._request(_api_path("transactions"), query={**query, "reserve_only": "true"})
@@ -256,6 +270,10 @@ class GamesResource(BaseResource):
 
     def defense_special_teams(self, game_id: int, **query: Any) -> APIResponse:
         return self._request(_api_path("games", game_id, "defense-special-teams"), query=query or None)
+
+    def starting_quarterbacks(self, game_id: int, *, view: str | None = None, as_of: str | None = None) -> APIResponse:
+        return self._request(_api_path("games", game_id, "starting-quarterbacks"),
+                             query={k: v for k, v in {"view": view, "as_of": as_of}.items() if v is not None})
 
     def inactives(self, game_id: int) -> APIResponse:
         return self._request(_api_path("games", game_id, "inactives"))

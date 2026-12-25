@@ -5,6 +5,7 @@ export type QueryParams = Record<string, QueryValue>;
 export type UnknownRecord = Record<string, unknown>;
 
 export interface RateLimitInfo {
+  responseRows?: number;
   limit?: number;
   remaining?: number;
   reset?: string;
@@ -54,30 +55,39 @@ export interface AvailabilityReport {
   report_id: string; revision: string; game_id: number; team_abbr: string;
   season_year: number; week: number; report_kind: 'inactives' | 'practice' | 'game_status';
   report_date: string | null; coverage_status: 'unknown' | 'unpublished' | 'partial' | 'complete';
-  coverage_basis: string; source_url: string | null; source_published_at: string | null;
-  source_modified_at: string | null; first_observed_at: string; first_delivered_at: string | null;
+  coverage_basis: string;
+  first_observed_at: string; first_delivered_at: string | null;
   latest_revision: string; retained_previous_report: boolean;
   last_checked_at: string; last_check_status: 'succeeded' | 'unknown';
   latest_observed_coverage: AvailabilityReport['coverage_status']; revised: boolean;
-  identity_resolved_count: number; source_row_count: number;
+  identity_resolved_count: number;
 }
 export interface InactivePlayer {
-  name: string; source_name: string; position: string; note: string | null;
+  name: string; position: string; note: string | null;
   player_id: number | null; player_key: string | null; canonical_name: string | null;
   identity_status: 'resolved' | 'ambiguous' | 'unresolved'; identity_basis: string | null;
-  source_row_key?: string;
 }
+export interface StartingQuarterback {
+  team_abbr: string; status: "projected" | "confirmed" | "unknown"; reason: string;
+  revision: number | null; player_id: number | null; player_key: string | null; player_name: string | null;
+  observed_at: string | null; captured_at: string | null; confirmed_at: string | null;
+}
+export interface StartingQuarterbackMeta {
+  game_id: number; kickoff_at: string | null; view: "current" | "history";
+  as_of: string | null; returned: number; truncated: boolean;
+}
+
 export interface GameInactives {
   game_id: number;
   teams: { team_abbr: string; status: 'confirmed' | 'not_available'; published_at: string | null;
-    source_url: string | null; report: AvailabilityReport | null; players: InactivePlayer[] }[];
+    report: AvailabilityReport | null; players: InactivePlayer[] }[];
 }
 export interface CurrentReserve {
   return_designated_on?: string | null;
   player_key: string; display_name: string; position: string | null; team_abbr: string;
   roster_status: string; label: string; confirmation: 'confirmed' | 'reported_pending'; updated_at: string | null;
   synced_at?: string | null; effective_date?: string | null;
-  date_basis?: 'official_transaction_date' | 'unknown'; source_url?: string | null;
+  date_basis?: 'official_transaction_date' | 'unknown';
 }
 export type TransactionEventType =
   | 'joined'
@@ -107,21 +117,20 @@ export type TransactionEventType =
   | 'departed'
   | 'status_change';
 
-export type TransactionDateBasis = 'official_transaction_date' | 'weekly_roster_observation' | 'source_reported_transaction_date' | 'unknown';
+export type TransactionDateBasis = string;
 
 export interface PlayerTransaction {
   /** Original stored-row ID, as a decimal string; smallest member of an alias group. */
   transaction_id: string;
-  /** All visible physical IDs represented by this source-specific row. */
+  /** All visible physical IDs represented by this row. */
   transaction_record_ids: string[];
   /** SHA-256 content version; not a sequential revision or correction timestamp. */
   transaction_version: string;
-  source: string | null;
   season_year: number; week: number;
-  /** Source event date or approximate weekly observation date; inspect date_basis. */
+  /** Event date or approximate weekly observation date; inspect date_basis. */
   effective_date: string | null; date_basis: TransactionDateBasis;
-  source_url: string | null;
-  /** First retained warehouse observation in UTC, not the effective or publication time. */
+
+  /** First recorded time in UTC. */
   observed_at: string | null;
   player_id: number | null; player_key: string | null; player_name: string;
   position: string | null; team_abbr: string | null; team_name: string | null;
@@ -131,13 +140,13 @@ export interface PlayerTransaction {
 
 export interface InjuryMeta extends ListMeta { current_reserves: CurrentReserve[]; availability_reports: AvailabilityReport[] }
 export interface PracticeDay extends UnknownRecord { date: string; status: 'DNP' | 'LP' | 'FP'; historical_backfill?: boolean; practiced?: boolean | null; report_reason?: string | null; non_injury_related?: boolean; first_observed_at?: string | null }
-export interface InjuryRow extends UnknownRecord { source_name?: string; source_url?: string | null; source_observed_at?: string | null; report_status?: string | null; game_status?: string | null; practice_days?: PracticeDay[]; practice_only?: boolean; no_game_designation?: boolean }
+export interface InjuryRow extends UnknownRecord { report_status?: string | null; game_status?: string | null; practice_days?: PracticeDay[]; practice_only?: boolean; no_game_designation?: boolean }
 export interface DepthChartRow extends UnknownRecord {
-  player_key: string | null; source_player_key?: string | null; identity_status?: 'matched' | 'merged' | 'unmatched';
+  player_key: string | null; identity_status?: 'matched' | 'merged' | 'unmatched';
   player_name: string; team_abbr: string | null; position_group: string; position_abbr: string;
   position_slot: number | null; depth_rank: number; captured_at: string;
 }
-export interface DefenseSpecialTeamsEvent { type: string; unit: 'defense' | 'special_teams' | 'unknown'; team_abbr: string | null; points: number | null; evidence: 'source_fields' | 'description' }
+export interface DefenseSpecialTeamsEvent { type: string; unit: 'defense' | 'special_teams' | 'unknown'; team_abbr: string | null; points: number | null; evidence: string}
 export interface DefenseSpecialTeamsPlay extends UnknownRecord {
   game_id: number; play_number: number; kick_distance: number | null; field_goal_result: string | null;
   extra_point_result: string | null; kicker_player_key: string | null; provisional: boolean; events: DefenseSpecialTeamsEvent[];
@@ -145,20 +154,20 @@ export interface DefenseSpecialTeamsPlay extends UnknownRecord {
 
 export interface DefenseDriveOutcome {
   team_abbr: string; three_and_outs: number; fourth_down_stops: number;
-  status: 'provisional' | 'final_play_feed';
-  coverage: 'observed_drives_only' | 'source_drive_summary';
+  status: string;
+  coverage: string;
   game_unattributed_drive_count: number;
 }
 
-export interface PlayerCategoryVerification { status: 'confirmed' | 'unknown'; source: 'official_gamebook' | null; fields: string[] }
+export interface PlayerCategoryVerification { status: 'confirmed' | 'unknown'; fields: string[] }
 export interface LivePlayerStatRow extends UnknownRecord {
   player_id: number | null; player: string; team_abbr: string; stats: Record<string, number>;
   category_verification: Record<'passing' | 'rushing' | 'receiving', PlayerCategoryVerification> & Record<string, PlayerCategoryVerification>;
-  stat_verification: Record<string, {status: 'confirmed' | 'provisional' | 'unknown'; source: 'official_gamebook' | 'final_boxscore' | 'live_plays' | null}>;
+  stat_verification: Record<string, {status: 'confirmed' | 'provisional' | 'unknown'; }>;
   provisional_stats: Record<string, number>;
   scoring_events?: PlayerScoringEvent[];
   derived_first_downs?: {
-    rushing: number; receiving: number; source: 'final_play_feed' | 'live_core_plays';
+    rushing: number; receiving: number;
     coverage?: 'observed_plays_only';
   };
 }
@@ -170,11 +179,6 @@ export interface ScoringReadiness extends UnknownRecord {
   unverified_player_count?: number;
   unverified_team_count?: number;
   points_attribution_status?: string;
-}
-
-export interface GamebookVerification extends UnknownRecord {
-  revision: string | null;
-  status: string;
 }
 
 export interface PlayerScoringEvent extends UnknownRecord {
@@ -189,7 +193,6 @@ export interface PlayerScoringEvent extends UnknownRecord {
   recovery_ownership: string | null;
   classifications: string[];
   status: 'confirmed';
-  source: 'official_gamebook';
 }
 
 export type LiveTeamStat = "touchdowns" | "field_goals_made" | "interceptions_thrown" | "first_downs" | "total_yards" | "net_passing_yards" | "rushing_yards" | "turnovers" | "possession_seconds" | "third_down_conversions" | "third_down_attempts" | "penalties" | "penalty_yards";
@@ -221,13 +224,11 @@ export interface LivePlayerStats extends UnknownRecord {
   provisional: boolean;
   calculated_at: string | null;
   checked_at: string | null;
-  feed_checked_at: string | null;
   recommended_poll_seconds: number;
   service_level: 'best_effort';
   review_count: number;
   provisional_field_count: number;
   players: LivePlayerStatRow[];
-  gamebook_verification?: GamebookVerification;
   scoring_readiness?: ScoringReadiness;
   scoring_readiness_scopes?: Record<string, ScoringReadiness>;
   first_down_coverage?: {
@@ -240,7 +241,6 @@ export interface DefenseSpecialTeamsMeta extends ListMeta {
   drive_outcomes?: DefenseDriveOutcome[];
   scoring_readiness?: ScoringReadiness;
   scoring_readiness_scopes?: Record<string, ScoringReadiness>;
-  gamebook_verification?: GamebookVerification;
   reconciliation?: UnknownRecord & { safety_attribution?: SafetyAttribution };
 }
 
@@ -310,7 +310,7 @@ export interface PlayerGameParticipantsMeta extends ListMeta {
   season_type: 'REG';
   week: number;
   position: ParticipantPosition;
-  population: 'recorded_game_snap_participants';
+  population: string;
   participation_verification: UnknownRecord;
   covered_games: number;
   coverage_status: string;
@@ -322,9 +322,9 @@ export interface PlayerGameParticipantsMeta extends ListMeta {
   coverage_note: string;
 }
 export interface SafetyAttribution {
-  status: 'confirmed' | 'unknown'; source: 'official_gamebook' | null; totals_reconciled: boolean;
+  status: 'confirmed' | 'unknown'; totals_reconciled: boolean;
   events: {quarter: number; clock: string | null; credited_team_abbr: string; conceding_team_abbr: string;
-    conceding_unit: 'offense' | 'special_teams' | 'unknown'; points: number; status: 'confirmed' | 'unknown'; source: 'official_gamebook'; description: string}[];
+    conceding_unit: 'offense' | 'special_teams' | 'unknown'; points: number; status: 'confirmed' | 'unknown'; description: string}[];
   teams: Record<string, {status: 'confirmed' | 'unknown'; offense_conceded: number | null; special_teams_conceded: number | null;
     unknown_conceded: number | null; special_teams_points_conceded: number | null}>;
 }
@@ -392,7 +392,6 @@ export interface PlayerListItem {
 
 export interface ResolvedPlayerEntry extends PlayerListItem {
   requested_player_key: string;
-  source_player_key: string;
   identity_status: 'matched' | 'merged' | 'alias';
   roster_status?: string | null;
 }
@@ -458,7 +457,7 @@ export interface PlayListItem {
   play_number: number;
   season_year: number;
   season_type: string;
-  /** True for in-game rows awaiting the validated analytical feed. */
+  /** True while in-game results are provisional. */
   provisional: boolean;
   week?: number | null;
   drive_number?: number | null;
@@ -539,11 +538,10 @@ export interface UsageSnapshot {
   minute_remaining?: number;
   minute_reset_at?: string | null;
   minute_policy?: string | null;
-  quota_source?: string | null;
   request_count?: number;
   lifetime_request_count?: number;
-  quota_limit?: number;
-  quota_remaining?: number;
+  quota_limit?: number | null;
+  quota_remaining?: number | null;
   quota_reset_at?: string | null;
   policy?: string | null;
   [key: string]: unknown;
@@ -592,7 +590,6 @@ export interface LiveScoreGame {
     text: string | null;
     /** Current distance to the opponent's goal line; null when unavailable. */
     yardline_100: number | null;
-    field_position_source: "situation_text" | null;
   } | null;
   play_sync: { status: "unknown" | "stale" | "awaiting_play" | "matched"; last_play_id: string | null; last_play_number: number | null };
   observed_at: string | null;
@@ -613,7 +610,6 @@ export interface LiveScoreMeta {
 
 export interface PlayChange {
   change_id: string;
-  source_play_id: string;
   revision: number;
   change_type: 'baseline' | 'new' | 'corrected';
   changed_at: string;
@@ -627,8 +623,6 @@ export type PracticeChangesQuery = { season: number; week: number } & (
 export interface PracticeTiming {
   report_id: string;
   revision: string;
-  source_published_at: string | null;
-  source_modified_at: string | null;
   first_observed_at: string | null;
   first_delivered_at: string | null;
 }
@@ -682,7 +676,7 @@ export interface GameBoxscorePlayerRow extends UnknownRecord {
   team: string;
   player_id: number | null;
   player_key: string | null;
-  identity_status: 'matched' | 'ambiguous' | 'unresolved' | 'needs_review' | 'source_provided';
+  identity_status: string;
 }
 export interface HistoricalTeamTotal extends UnknownRecord {
   side: 'away' | 'home';
@@ -721,7 +715,7 @@ export interface GameStatTables extends UnknownRecord {
     coverage_status?: 'partial';
     coverage_notes?: string;
     player_identity_version: string;
-    player_identity_coverage: 'snapshot_verified' | 'provider_verified' | 'needs_review' | 'outside_coverage';
+    player_identity_coverage: string;
   }) | null;
   advanced: UnknownRecord | null;
 }

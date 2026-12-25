@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .fantasy import FantasyResource
 from .client import NFLMetaClientCore, __version__
 from .errors import (
     NFLMetaBadRequestError,
@@ -46,6 +47,7 @@ from .types import APIResponse, FieldValue, RateLimitInfo
 class NFLMetaClient(NFLMetaClientCore):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
+        self.fantasy = FantasyResource(self)
         self.health = HealthResource(self)
         self.injuries = InjuriesResource(self)
         self.live_scores = LiveScoresResource(self)

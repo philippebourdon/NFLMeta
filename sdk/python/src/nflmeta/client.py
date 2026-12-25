@@ -12,7 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .errors import NFLMetaInvalidUrlError, NFLMetaTimeoutError, create_http_error
 from .types import APIResponse, QueryParams, RateLimitInfo
 
-__version__ = "0.7.0"
+__version__ = "0.13.0"
 USER_AGENT = f"nflmeta-python/{__version__}"
 
 
@@ -65,6 +65,8 @@ class _SameOriginRedirectHandler(HTTPRedirectHandler):
     """
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        if req.get_method() != "GET":
+            raise NFLMetaInvalidUrlError("Write and calculation redirects are disabled.")
         if _origin(newurl) != _origin(req.full_url):
             raise NFLMetaInvalidUrlError(
                 f"Refusing to follow a redirect to {urlsplit(newurl).netloc}, which would send "
@@ -135,6 +137,7 @@ def _parse_rate_limit(headers: Mapping[str, str]) -> RateLimitInfo:
         limit=_parse_int_header(headers, "X-RateLimit-Limit"),
         remaining=_parse_int_header(headers, "X-RateLimit-Remaining"),
         reset=_lookup_header(headers, "X-RateLimit-Reset"),
+        response_rows=_parse_int_header(headers, "X-NFLMeta-Response-Rows"),
         policy=_lookup_header(headers, "X-RateLimit-Policy"),
     )
 
@@ -158,7 +161,7 @@ class TransportResponse:
     payload: Any
 
 
-def _default_transport(url: str, headers: Mapping[str, str], timeout: float | None) -> TransportResponse:
+def _default_transport(url: str, headers: Mapping[str, str], timeout: float | None, *, method: str = "GET", data: bytes | None = None) -> TransportResponse:
     request_headers = dict(headers)
     # urllib supplies its own "Python-urllib/x.y" User-Agent when none is set,
     # and the edge in front of the API rejects that string outright: every call
@@ -167,7 +170,7 @@ def _default_transport(url: str, headers: Mapping[str, str], timeout: float | No
     # to send none -- omitting it is what produces the failing default.
     if not _lookup_header(request_headers, "User-Agent"):
         request_headers["User-Agent"] = USER_AGENT
-    request = Request(url, headers=request_headers, method="GET")
+    request = Request(url, headers=request_headers, method=method, data=data)
     try:
         # _OPENER, not urlopen: the default opener follows a cross-origin
         # redirect and re-sends every header, key included.
@@ -191,7 +194,7 @@ def _default_transport(url: str, headers: Mapping[str, str], timeout: float | No
         raise
 
 
-Transport = Callable[[str, Mapping[str, str], float | None], TransportResponse]
+Transport = Callable[..., TransportResponse]
 
 
 class NFLMetaClientCore:
@@ -215,6 +218,14 @@ class NFLMetaClientCore:
         query: QueryParams | None = None,
         headers: Mapping[str, str] | None = None,
     ) -> APIResponse:
+        return self.request_json("GET", path, query=query, headers=headers)
+
+    def request_json(
+        self, method: str, path: str, *, body: dict[str, Any] | None = None,
+        query: QueryParams | None = None, headers: Mapping[str, str] | None = None,
+    ) -> APIResponse:
+        if method not in {"GET","POST","PUT","PATCH","DELETE"}:
+            raise ValueError("Unsupported API method")
         # Before any header is built: a URL that leaves the configured origin must
         # never reach the point where the key is attached.
         url = _resolve_request_url(self.base_url, path)
@@ -230,7 +241,14 @@ class NFLMetaClientCore:
         if self.api_key and "X-NFLMeta-Key" not in request_headers:
             request_headers["X-NFLMeta-Key"] = self.api_key
 
-        transport_response = self._transport(url, request_headers, self.timeout)
+        if method == "GET":
+            transport_response = self._transport(url, request_headers, self.timeout)
+        else:
+            request_headers["Content-Type"] = "application/json"
+            transport_response = self._transport(
+                url, request_headers, self.timeout, method=method,
+                data=json.dumps(body, allow_nan=False).encode("utf-8"),
+            )
         rate_limit = _parse_rate_limit(transport_response.headers)
 
         if transport_response.status < 200 or transport_response.status >= 300:

@@ -112,6 +112,10 @@ class NFLMetaClientTests(unittest.TestCase):
         self.assertEqual([urlsplit(u).path for u in urls], ["/api/v1/teams/cap-space", "/api/v1/games/22773/inactives", "/api/v1/injuries", "/api/v1/teams/NE/injuries", "/api/v1/players/a%2Fb/injuries", "/api/v1/teams/NE/roster"])
         self.assertEqual(parse_qs(urlsplit(urls[-1]).query)["count"], ["true"])
 
+        client.games.starting_quarterbacks(22773, view="history", as_of="2026-12-20T18:00:00Z")
+        self.assertEqual(urlsplit(urls[-1]).path, "/api/v1/games/22773/starting-quarterbacks")
+        self.assertEqual(parse_qs(urlsplit(urls[-1]).query)["view"], ["history"])
+
     def test_historical_roster_filters(self) -> None:
         from urllib.parse import urlsplit, parse_qs
         urls = []

@@ -15,6 +15,7 @@ class RateLimitInfo:
     remaining: Optional[int] = None
     reset: Optional[str] = None
     policy: Optional[str] = None
+    response_rows: Optional[int] = None
 
 
 @dataclass(slots=True)

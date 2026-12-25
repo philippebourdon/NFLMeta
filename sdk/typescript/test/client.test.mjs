@@ -70,6 +70,9 @@ test("current-season helpers preserve paths, metadata and optional counts", asyn
   assert.deepEqual(urls.map(u => u.pathname), ['/api/v1/teams/cap-space', '/api/v1/games/22773/inactives', '/api/v1/injuries', '/api/v1/teams/NE/injuries', '/api/v1/players/a%2Fb/injuries', '/api/v1/teams/NE/roster']);
   assert.equal(urls[0].searchParams.get('team_abbr'), 'NE');
   assert.equal(urls[5].searchParams.get('count'), 'true');
+  await client.games.startingQuarterbacks(22773,{view:'history',as_of:'2026-12-20T18:00:00Z'});
+  assert.equal(urls[6].pathname,'/api/v1/games/22773/starting-quarterbacks');
+  assert.equal(urls[6].searchParams.get('as_of'),'2026-12-20T18:00:00Z');
 });
 
 test('roster helpers forward historical week, season type and pagination',async()=>{
@@ -399,7 +402,7 @@ test('live-score resource forwards selective polling filters', async () => {
 
 test('live player statistics select canonical player IDs without changing whole-game metadata', async () => {
   const urls=[];
-  const body={data:{game_id:22940,players:[{player_id:11,derived_first_downs:{rushing:1,receiving:0,source:'final_play_feed'}}],first_down_coverage:{candidate_plays:2,attributed_plays:1,unattributed_plays:1,status:'observed_plays_only'}},meta:{returned:1}};
+  const body={data:{game_id:22940,players:[{player_id:11,derived_first_downs:{rushing:1,receiving:0}}],first_down_coverage:{candidate_plays:2,attributed_plays:1,unattributed_plays:1,status:'observed_plays_only'}},meta:{returned:1}};
   const client=new NFLMetaClient({apiKey:'test-key',fetch:async input=>{urls.push(new URL(String(input)));return response(body);}});
   const selected=await client.games.livePlayerStats(22940,{playerIds:[11,22,11]});
   await client.games.livePlayerStats(22940);

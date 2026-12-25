@@ -1,3 +1,4 @@
+import { FantasyResource } from "./fantasy.js";
 import { NFLMetaClientCore } from "./client.js";
 import {
   AllStarGamesResource,
@@ -33,6 +34,7 @@ export * from "./errors.js";
 export * from "./types.js";
 
 export class NFLMetaClient extends NFLMetaClientCore {
+  readonly fantasy: FantasyResource;
   readonly health: HealthResource;
   readonly injuries: InjuriesResource;
   readonly liveScores: LiveScoresResource;
@@ -62,6 +64,7 @@ export class NFLMetaClient extends NFLMetaClientCore {
 
   constructor(options: ConstructorParameters<typeof NFLMetaClientCore>[0] = {}) {
     super(options);
+    this.fantasy = new FantasyResource(this);
     this.health = new HealthResource(this);
     this.injuries = new InjuriesResource(this);
     this.liveScores = new LiveScoresResource(this);

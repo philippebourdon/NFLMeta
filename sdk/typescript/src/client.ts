@@ -111,6 +111,7 @@ function parseNumberHeader(headers: Headers, name: string): number | undefined {
 
 function parseRateLimit(headers: Headers): RateLimitInfo {
   return {
+    responseRows: parseNumberHeader(headers, "X-NFLMeta-Response-Rows"),
     limit: parseNumberHeader(headers, "X-RateLimit-Limit"),
     remaining: parseNumberHeader(headers, "X-RateLimit-Remaining"),
     reset: headers.get("X-RateLimit-Reset") || undefined,
@@ -197,6 +198,15 @@ export class NFLMetaClientCore {
     path: string,
     options: RequestOptions = {},
   ): Promise<NFLMetaEnvelope<TData, TMeta>> {
+    return this.requestJson<TData, TMeta>("GET", path, undefined, options);
+  }
+
+  async requestJson<TData = UnknownRecord, TMeta = unknown>(
+    method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
+    path: string,
+    payloadBody?: UnknownRecord,
+    options: RequestOptions = {},
+  ): Promise<NFLMetaEnvelope<TData, TMeta>> {
     // Before any header is built: a URL that leaves the configured origin must
     // never reach the point where the key is attached.
     const url = resolveRequestUrl(this.baseUrl, path);
@@ -208,6 +218,7 @@ export class NFLMetaClientCore {
       headers.set("X-NFLMeta-Key", this.apiKey);
     }
 
+    if (method !== "GET") headers.set("Content-Type", "application/json");
     const abort = createAbortContext(options.signal, this.timeoutMs);
 
     try {
@@ -215,13 +226,15 @@ export class NFLMetaClientCore {
       // again. Left to itself, fetch forwards X-NFLMeta-Key across origins.
       let target = url;
       let response = await this.fetchImpl(target, {
-        method: "GET",
+        method,
+        body: method === "GET" ? undefined : JSON.stringify(payloadBody),
         headers,
         signal: abort.signal,
         redirect: "manual",
       });
 
       for (let hop = 0; isRedirectStatus(response.status); hop += 1) {
+        if (method !== "GET") throw new NFLMetaInvalidUrlError("Write and calculation redirects are disabled.");
         if (hop >= MAX_REDIRECTS) {
           throw new NFLMetaInvalidUrlError(`The API redirected more than ${MAX_REDIRECTS} times.`);
         }
