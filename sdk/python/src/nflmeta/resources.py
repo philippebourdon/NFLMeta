@@ -81,6 +81,15 @@ class MetadataResource(BaseResource):
 
 
 class SeasonsResource(BaseResource):
+    def broadcast_rights(self, year: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("season", year, "broadcast-rights"), query=query or None)
+
+    def power_rankings(self, year: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("season", year, "power-rankings"), query=query or None)
+
+    def detailed_summary(self, year: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("season", year, "summary"), query=query or None)
+
     def list(self, **query: Any) -> APIResponse:
         return self._request(_api_path("seasons"), query=query or None)
 
@@ -95,6 +104,15 @@ class SeasonsResource(BaseResource):
 
 
 class TeamsResource(BaseResource):
+    def history(self, abbr: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("teams", abbr, "history"), query=query or None)
+
+    def history_field(self, abbr: str, field: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("teams", abbr, "history", field), query=query or None)
+
+    def transactions(self, abbr: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("teams", abbr, "transactions"), query=query or None)
+
     def depth_chart(self, abbr: str, **query: Any) -> APIResponse:
         return self._request(_api_path("teams", abbr, "depth-chart"), query=query or None)
 
@@ -160,6 +178,15 @@ class TeamsResource(BaseResource):
 
 
 class PlayersResource(BaseResource):
+    def cross_references(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("players", "cross-references"), query=query or None)
+
+    def jersey_history(self, player_key: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("players", player_key, "jersey-history"), query=query or None)
+
+    def transactions(self, player_key: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("players", player_key, "transactions"), query=query or None)
+
     def resolve(self, player_keys: list[str]) -> APIResponse:
         if not 1 <= len(player_keys) <= 100:
             raise ValueError("player_keys must contain 1 to 100 keys")
@@ -251,6 +278,12 @@ class PlayersResource(BaseResource):
 
 
 class GamesResource(BaseResource):
+    def availability(self, game_id: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("games", game_id, "availability"), query=query or None)
+
+    def weather(self, game_id: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("games", game_id, "weather"), query=query or None)
+
     def stats(self, game_id: int) -> APIResponse:
         return self._request(_api_path("games", game_id, "stats"))
 
@@ -351,6 +384,15 @@ class SuperBowlsResource(BaseResource):
 
 
 class HistoryResource(BaseResource):
+    def coverage(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("historical", "coverage"), query=query or None)
+
+    def games(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("historical", "games"), query=query or None)
+
+    def game(self, game_id: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("historical", "games", game_id), query=query or None)
+
     def officials(self, **query: Any) -> APIResponse:
         return self._request(_api_path("history", "officials"), query=query or None)
 
@@ -444,6 +486,18 @@ class CoachesResource(_PeopleResource):
 
 
 class AssetsResource(BaseResource):
+    def team_logos(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("assets", "team-logos"), query=query or None)
+
+    def team_logo(self, abbr: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("assets", "team-logos", abbr), query=query or None)
+
+    def team_wordmarks(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("assets", "team-wordmarks"), query=query or None)
+
+    def team_wordmark(self, abbr: str, **query: Any) -> APIResponse:
+        return self._request(_api_path("assets", "team-wordmarks", abbr), query=query or None)
+
     def logos(self, **query: Any) -> APIResponse:
         return self._request(_api_path("assets", "logos"), query=query or None)
 
@@ -452,6 +506,9 @@ class AssetsResource(BaseResource):
 
 
 class AllStarGamesResource(BaseResource):
+    def pro_bowl(self, season_year: int, **query: Any) -> APIResponse:
+        return self._request(_api_path("pro-bowls", season_year), query=query or None)
+
     def list(self, **query: Any) -> APIResponse:
         return self._request(_api_path("all-star-games"), query=query or None)
 
@@ -508,6 +565,12 @@ class StatsResource:
 
 
 class ReferenceResource(BaseResource):
+    def draft_picks(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("draft-picks"), query=query or None)
+
+    def nfl_top_100(self, **query: Any) -> APIResponse:
+        return self._request(_api_path("nfl-top-100"), query=query or None)
+
     def all_star_games(self, **query: Any) -> APIResponse:
         return self._request(_api_path("reference", "all-star-games"), query=query or None)
 

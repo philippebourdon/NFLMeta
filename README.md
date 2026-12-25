@@ -50,9 +50,13 @@ console.log(data.away_score, data.home_score);
 
 Check the [SDK guide](https://nflmeta.org/api-docs/sdk) for method details and [usage calculator](https://nflmeta.org/nfl-api-calculator) for polling costs. Treat a missing statistic as unknown. Live results can change.
 
+## New in 0.14.0
+
+Both clients add 21 methods for game availability, draft picks, historical games, team records and more. Game weather requires Builder or higher. See the [Python method list](sdk/python/README.md) or [TypeScript method list](sdk/typescript/README.md). TypeScript users should recompile and remove references to retired metadata fields and types.
+
 ## Release and testing
 
-The client runtime corresponds to version 0.13.0 on [PyPI](https://pypi.org/project/nflmeta/0.13.0/) and [npm](https://www.npmjs.com/package/@nflmeta/sdk/v/0.13.0). This reference shows a subset of response metadata. Install the published packages for versioned builds.
+The client runtime corresponds to version 0.14.0 on [PyPI](https://pypi.org/project/nflmeta/0.14.0/) and [npm](https://www.npmjs.com/package/@nflmeta/sdk/v/0.14.0). This reference shows a subset of response metadata. Install the published packages for versioned builds.
 
 Run these commands at the repository root with Node.js and Python 3.10 or later. The tests use synthetic responses and require no account.
 

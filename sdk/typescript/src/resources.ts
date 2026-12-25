@@ -118,6 +118,18 @@ export class MetadataResource extends BaseResource {
 }
 
 export class SeasonsResource extends BaseResource {
+  broadcastRights(year: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("season", year, "broadcast-rights"), query);
+  }
+
+  powerRankings(year: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("season", year, "power-rankings"), query);
+  }
+
+  detailedSummary(year: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("season", year, "summary"), query);
+  }
+
   list(query?: QueryParams): Promise<NFLMetaEnvelope<SeasonListItem[], ListMeta>> {
     return this.request<SeasonListItem[], ListMeta>(apiPath("seasons"), query);
   }
@@ -136,6 +148,18 @@ export class SeasonsResource extends BaseResource {
 }
 
 export class TeamsResource extends BaseResource {
+  history(abbr: string, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("teams", abbr, "history"), query);
+  }
+
+  historyField<TValue = unknown>(abbr: string, field: string, query?: QueryParams): Promise<NFLMetaEnvelope<FieldValue<TValue>>> {
+    return this.request<FieldValue<TValue>>(apiPath("teams", abbr, "history", field), query);
+  }
+
+  transactions(abbr: string, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("teams", abbr, "transactions"), query);
+  }
+
   depthChart(abbr: string, query?: QueryParams): Promise<NFLMetaEnvelope<{groups: Record<string, DepthChartRow[]>; entries: DepthChartRow[]}, ListMeta>> {
     return this.request(apiPath("teams", abbr, "depth-chart"), query);
   }
@@ -220,6 +244,18 @@ export class TeamsResource extends BaseResource {
 }
 
 export class PlayersResource extends BaseResource {
+  crossReferences(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("players", "cross-references"), query);
+  }
+
+  jerseyHistory(playerKey: string, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("players", playerKey, "jersey-history"), query);
+  }
+
+  transactions(playerKey: string, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("players", playerKey, "transactions"), query);
+  }
+
   resolve(playerKeys: string[]): Promise<NFLMetaEnvelope<ResolvedPlayerEntry[], ResolvePlayersMeta>> {
     if (playerKeys.length < 1 || playerKeys.length > 100) {
       throw new RangeError('playerKeys must contain 1 to 100 keys');
@@ -348,6 +384,14 @@ export class PlayersResource extends BaseResource {
 }
 
 export class GamesResource extends BaseResource {
+  availability(gameId: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("games", gameId, "availability"), query);
+  }
+
+  weather(gameId: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("games", gameId, "weather"), query);
+  }
+
   stats(gameId: number): Promise<NFLMetaEnvelope<GameStatTables>> {
     return this.request<GameStatTables>(apiPath("games", gameId, "stats"));
   }
@@ -469,6 +513,18 @@ export class SuperBowlsResource extends BaseResource {
 }
 
 export class HistoryResource extends BaseResource {
+  coverage(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("historical", "coverage"), query);
+  }
+
+  games(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("historical", "games"), query);
+  }
+
+  game(gameId: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("historical", "games", gameId), query);
+  }
+
   officials(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[], ListMeta>> {
     return this.request<UnknownRecord[], ListMeta>(apiPath("history", "officials"), query);
   }
@@ -590,6 +646,22 @@ export class CoachesResource extends PeopleSliceResource {
 }
 
 export class AssetsResource extends BaseResource {
+  teamLogos(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("assets", "team-logos"), query);
+  }
+
+  teamLogo(abbr: string, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("assets", "team-logos", abbr), query);
+  }
+
+  teamWordmarks(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("assets", "team-wordmarks"), query);
+  }
+
+  teamWordmark(abbr: string, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("assets", "team-wordmarks", abbr), query);
+  }
+
   logos(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[], ListMeta>> {
     return this.request<UnknownRecord[], ListMeta>(apiPath("assets", "logos"), query);
   }
@@ -600,6 +672,10 @@ export class AssetsResource extends BaseResource {
 }
 
 export class AllStarGamesResource extends BaseResource {
+  proBowl(seasonYear: number, query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord>> {
+    return this.request<UnknownRecord>(apiPath("pro-bowls", seasonYear), query);
+  }
+
   list(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[], ListMeta>> {
     return this.request<UnknownRecord[], ListMeta>(apiPath("all-star-games"), query);
   }
@@ -668,6 +744,14 @@ export class StatsResource {
 }
 
 export class ReferenceResource extends BaseResource {
+  draftPicks(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("draft-picks"), query);
+  }
+
+  nflTop100(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[]>> {
+    return this.request<UnknownRecord[]>(apiPath("nfl-top-100"), query);
+  }
+
   allStarGames(query?: QueryParams): Promise<NFLMetaEnvelope<UnknownRecord[], ListMeta>> {
     return this.request<UnknownRecord[], ListMeta>(apiPath("reference", "all-star-games"), query);
   }

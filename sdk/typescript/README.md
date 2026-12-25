@@ -43,3 +43,41 @@ const result = await client.get<PlayerTransaction[]>('/api/v1/transactions', {
   query: { season: 2026, type: 'elevated_from_practice_squad', limit: 20 },
 });
 ```
+
+## 0.14.0 · 21 additional read methods
+
+TypeScript users should recompile after upgrading and remove references to retired metadata fields and types.
+
+Pass filters in the optional final query object. Use unescaped path values. These calls use your existing plan and quotas. Each call returns one response. Follow pagination metadata for additional pages.
+
+```typescript
+const page = await client.history.games({ season: 2025, team: "PIT", limit: 10 });
+// Requires Builder or higher
+const weather = await client.games.weather(22974);
+```
+
+The existing `seasons.summary(year)` still calls `/api/v1/season/{year}`. The detailed summary has its own method. Team assets return JSON with image URLs.
+
+| Method | GET path |
+|---|---|
+| `client.assets.teamLogos()` | `/api/v1/assets/team-logos` |
+| `client.assets.teamLogo(abbr)` | `/api/v1/assets/team-logos/{abbr}` |
+| `client.assets.teamWordmarks()` | `/api/v1/assets/team-wordmarks` |
+| `client.assets.teamWordmark(abbr)` | `/api/v1/assets/team-wordmarks/{abbr}` |
+| `client.reference.draftPicks()` | `/api/v1/draft-picks` |
+| `client.games.availability(gameId)` | `/api/v1/games/{id}/availability` |
+| `client.games.weather(gameId)` | `/api/v1/games/{id}/weather` |
+| `client.history.coverage()` | `/api/v1/historical/coverage` |
+| `client.history.games()` | `/api/v1/historical/games` |
+| `client.history.game(gameId)` | `/api/v1/historical/games/{id}` |
+| `client.reference.nflTop100()` | `/api/v1/nfl-top-100` |
+| `client.players.crossReferences()` | `/api/v1/players/cross-references` |
+| `client.players.jerseyHistory(playerKey)` | `/api/v1/players/{player_key}/jersey-history` |
+| `client.players.transactions(playerKey)` | `/api/v1/players/{player_key}/transactions` |
+| `client.allStarGames.proBowl(seasonYear)` | `/api/v1/pro-bowls/{season_year}` |
+| `client.seasons.broadcastRights(year)` | `/api/v1/season/{year}/broadcast-rights` |
+| `client.seasons.powerRankings(year)` | `/api/v1/season/{year}/power-rankings` |
+| `client.seasons.detailedSummary(year)` | `/api/v1/season/{year}/summary` |
+| `client.teams.history(abbr)` | `/api/v1/teams/{abbr}/history` |
+| `client.teams.historyField(abbr, field)` | `/api/v1/teams/{abbr}/history/{field}` |
+| `client.teams.transactions(abbr)` | `/api/v1/teams/{abbr}/transactions` |

@@ -12,7 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .errors import NFLMetaInvalidUrlError, NFLMetaTimeoutError, create_http_error
 from .types import APIResponse, QueryParams, RateLimitInfo
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 USER_AGENT = f"nflmeta-python/{__version__}"
 
 
