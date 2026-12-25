@@ -4,7 +4,7 @@ Build a live scoreboard, follow play-by-play or look up player stats from your b
 
 [Try sample responses without signing up](https://nflmeta.org/demo) · [API documentation](https://nflmeta.org/api-docs) · [Quickstart](https://nflmeta.org/api-docs/quickstart) · [Pricing](https://nflmeta.org/pricing)
 
-[Create an account](https://nflmeta.org/register) and set `NFLMETA_API_KEY` in your server environment. Keep it out of browser code, mobile apps and version control. New Free keys require card verification. Personal projects can use Free. Commercial apps require an eligible paid plan.
+[Create an account](https://nflmeta.org/register) and set `NFLMETA_API_KEY` in your server environment. Keep it out of browser code, mobile apps and version control. Verify your email to get a Free API key. No credit card required. Personal projects can use Free. Commercial apps require an eligible paid plan.
 
 Look up a completed game by ID. Replace the ID with one from the games endpoint to follow your own matchup.
 
